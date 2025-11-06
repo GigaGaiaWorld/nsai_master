@@ -111,7 +111,7 @@ query(relative_offset(_,_)).
                     print(f"predicate = {predicate}, x = {x}, y = {y}")
             print(result_list)
 
-            (user_x, user_y), (offset_x, offset_y) = result_list
+            (user_x, user_y), (offset_y, offset_x) = result_list
             with open(save_dir / "get_coordinate.txt", "w") as f:
                 f.write(f"({user_x}, {user_y}), ({offset_x}, {offset_y})")
             return user_x, user_y, offset_x, offset_y

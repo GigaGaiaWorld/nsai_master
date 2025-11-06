@@ -21,23 +21,21 @@ class EvaluateNodes:
 
     @staticmethod
     def evaluate_node(state:BasicState):
-        print(f"### =========== ### current round: {state['iter_count']} ### =========== ###")
-        print("### =========== processing evaluate_node =========== ###")
+        logger.info(f"\n### ====================== ### current round: {state['iter_count']} ### ====================== ###")
+        logger.info("\n### ====================== processing evaluate_node ====================== ###")
         state["status"] = TaskStatus.TEST
         test_result:str = ""
         constructed_code = _replace_placeholder(state["prompt_template"],state["temp_full_codes"])
         raw_prompt_template = _replace_placeholder(state["prompt_template"], state["fest_codes"], state["placeholder"])
-        print(constructed_code)
         # problog_test_tool:
         if state["has_query"]: # need to do a test first
             test_result = problog_test_tool(constructed_code,state["prefix"],timeout=120)
             paths.save_as_file(test_result, "result", f"steps/{state['prefix']}/#test_results", mode="a",save_dir=state["save_dir"])
         elif state["query_ext"]:
-            print("starting query_ext")
             test_result = problog_test_tool(_deep2normal(constructed_code, state["query_ext"]),state["prefix"],timeout=120)
             paths.save_as_file(test_result, "result", f"steps/{state['prefix']}/#test_results", mode="a",save_dir=state["save_dir"])
         else:
-            print("Warning, evaluate without test result. Maybe you should set query_ext first.")
+            logger.warning("Warning, evaluate without test result. Maybe you should set query_ext first.")
         # TEST:
         test_result_info, report_info = RequirementsBuilder.build_all_report_info(state["generated_codes"],state["langda_dicts"], test_result)
         test_prompt_template = _replace_placeholder(raw_prompt_template, report_info) + "\n" + test_result_info
@@ -99,7 +97,7 @@ class EvaluateNodes:
 
     @staticmethod
     def _decide_next_eval(state:BasicState):
-        print("processing _decide_next_eval... #current round:",state["iter_count"])
+        logger.info("processing _decide_next_eval... #current round:",state["iter_count"])
 
         to_end = True
         for fest_code in state["fest_codes"]:

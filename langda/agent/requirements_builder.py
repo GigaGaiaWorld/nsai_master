@@ -56,7 +56,7 @@ class RequirementsBuilder:
         report_info:List[str] = []
         if test_result:
             test_result_info = "<Result>\n Here are the testing result of code:\n {}\n</Result>".format(test_result)
- 
+
         for idx, code_item in enumerate(code_list, start=1):
             key, value = _parse_simple_dictonary(code_item)
             # if not(key == langda_dict["HASH"]):
@@ -107,7 +107,7 @@ class RequirementsBuilder:
                 raise ValueError(f"build_regenerate_info: key:{key} the report: {report_content}")
             if not key in langda_dict: # check if the code has corresponding requirements
                 raise ValueError(f"build_regenerate_info: key:{key} not in langda_reqs: {langda_dict}")
-            
+
             if need_regenerate == 'True' or need_regenerate == 'true':
                 # need_regenerate_list.append((code_item, report_item))
                 fest_code_list.append({key:None})

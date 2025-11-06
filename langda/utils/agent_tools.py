@@ -1,19 +1,16 @@
 from pydantic import BaseModel, Field
 from typing import Any, List, Optional, Type, ClassVar, Dict
-from problog.program import PrologString
-from problog import get_evaluatable, evaluator
 
 from langchain.tools import BaseTool
 from langchain_community.tools.tavily_search import TavilySearchResults
 from langchain.callbacks.manager import AsyncCallbackManagerForToolRun, CallbackManagerForToolRun
-from langchain.schema import Document
 
 # from config import paths
 from .vector_store_v4 import LangdaVectorStore
 
-# project_root = paths.proj_dir
-# if project_root not in sys.path:
-#     sys.path.insert(0, project_root)
+import logging
+logger = logging.getLogger(__name__)
+
 # ======================================================================== #
 #                                 BaseTools                                #
 # ======================================================================== #
@@ -30,7 +27,7 @@ class CustomSearchTool(BaseTool):
              query: str, 
              run_manager: Optional[CallbackManagerForToolRun] = None) -> Optional[list[dict[str, Any]]]:
         """Use the search tool."""
-        print(" Running search tool...")
+        logger.info(" Running search tool...")
         wrapped = TavilySearchResults(max_results=3)
         result = wrapped.invoke({"query": query})
         return result
@@ -39,7 +36,7 @@ class CustomSearchTool(BaseTool):
                     query: str, 
                     run_manager: Optional[AsyncCallbackManagerForToolRun] = None) -> Optional[list[dict[str, Any]]]:
         """Use the search tool asynchronously."""
-        print(" Running search tool asynchronously...")
+        logger.info(" Running search tool asynchronously...")
         wrapped = TavilySearchResults(max_results=3)
         result = await wrapped.ainvoke({"query": query})
         return result
@@ -73,40 +70,12 @@ class RetrieverTool(BaseTool):
         Run the retriever tool to get relevant documents from the vector store.
         Only returns items that match the content of the KB.
         """
-        print("Running retriever tool...")
+        logger.info("Running retriever tool...")
         try:
             vector_store = LangdaVectorStore()
             return vector_store.similarity_search_with_scores(query, k=1)
         except Exception as e:
             return {"error": f"Source not found: {e}"}
-
-
-# class ProblogTestInput(BaseModel):
-#     model: str = Field(description="The full problog model string to evaluate")
-
-# class ProblogTestTool(BaseTool):
-#     name: ClassVar[str] = "problog_test_tool"
-#     description: ClassVar[str] = "Evaluate Problog models and queries to get probability results, you should use this tool whenever you are give a full problog code with 'query' term"
-#     args_schema: Type[BaseModel] = ProblogTestInput
-    
-#     def _run(self, 
-#              model: str,
-#              run_manager: Optional[CallbackManagerForToolRun] = None) -> str:
-#         """Run the Problog evaluation tool."""
-#         try:
-#             result = []
-#             evaluatable:Type[evaluator.Evaluatable] = get_evaluatable().create_from(PrologString(model))
-#             results:(dict | Any) = evaluatable.evaluate()
-            
-#             print("% ProbLog Inference Result：")
-#             for query_key, probability in results.items():
-#                 result_line = f"{query_key} = {probability:.4f}"
-#                 result.append(result_line)
-#                 print(result_line)
-
-#             return "\n".join(result)
-#         except Exception as e:
-#             return f"Error evaluating Problog model: {str(e)}"
 
 
 
@@ -129,6 +98,4 @@ class FinishTool(BaseTool):
 TOOL_REGISTRY:Dict[str, BaseTool] = {
     "search_tool": CustomSearchTool,
     "retriever_tool": RetrieverTool,
-    # "problog_test_tool": ProblogTestTool,
-    # "finish_tool": FinishTool,
 }

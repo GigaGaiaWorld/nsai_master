@@ -4,6 +4,9 @@ import uuid
 import hashlib
 from typing import Literal, List, Union, Tuple, Dict, Any
 
+import logging
+logger = logging.getLogger(__name__)
+
 def _langda_list_to_dict(langda_dicts):
     """
     Just turn [{},{},...] to {"hash1":{},"hash2":{},...}
@@ -56,6 +59,7 @@ def _compute_short_md5(len:int, content:Union[str,dict], upper:bool = False) -> 
     elif isinstance(content, str):
         hash_str = hashlib.md5(content.encode('utf-8')).hexdigest()[:len]
     else:
+        logger.error("_compute_short_md5: the input should be string or dictonary")
         raise TypeError("_compute_short_md5: the input should be string or dictonary")
     return hash_str.upper() if upper else hash_str
 
@@ -282,8 +286,8 @@ def _find_all_blocks(type: Literal["report", "code", "final"], text: str) -> Lis
                     })
 
             except Exception as e:
-                print(f"Parsing failed: {e}")
-                print(f"Original content: {repr(match_str)}")
+                logger.error(f"Parsing failed: {e}")
+                logger.error(f"Original content: {repr(match_str)}")
                 continue
 
     return blocks

@@ -1,42 +1,16 @@
-# 忽略所有文件
-*
+# ===== Environment Variables =====
+.env
 
-# 顶层允许的文件
-!.gitignore
-!README.md
-!requirements.txt
-!setup.py
+langda_run.log
 
-# 允许 langda 和 archive
-!langda/
-!langda/**
-
-!archive/
-!archive/**
-
-# 允许 rules 文件
-!rules/
-!rules/test_answer
-!rules/test_prompt
-!rules/README.md
-
-
-# 正确解锁 examples 目录（必须逐级写）
-!examples/
-!examples/**/
-!examples/mixmnist/
-!examples/mixmnist/example_mixmnist.ipynb
-!examples/mixmnist/example_mixmnist_case2.ipynb
-
-!examples/promis/
-!examples/promis/promis_execute_new.py
-!examples/promis/telegrambot_new_fix.py
-!examples/promis/promis_normal_drone.pl
-!examples/promis/README.md
-
-!examples/test_package/
-!examples/test_package/main_stable.py
-!examples/test_package/main_brutal.py
-!examples/test_package/main_baseline.py
-!examples/test_package/get_final_report.py
-!examples/test_package/README.md
+# ===== Specific Directories =====
+examples/promis/promis_project/
+__pycache__/
+*.py[cod]
+*$py.class
+*.log
+database/
+history/
+langda/utils/vector_store/
+# ===== System =====
+**/.DS_Store

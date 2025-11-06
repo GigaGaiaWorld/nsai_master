@@ -5,6 +5,10 @@ from typing import Optional, List, Dict, Any
 from pydantic import BaseModel, Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from .config import paths
+
+import logging
+logger = logging.getLogger(__name__)
+
 class DBConfig(BaseSettings):
     """
     Database configurations, supports environment variable overrides.
@@ -49,11 +53,13 @@ class DictDB:
         try:
             base_dir.mkdir(parents=True, exist_ok=True)
         except Exception as e:
+            logger.error(f"Failed to create database directory {base_dir}: {e}")
             raise RuntimeError(f"Failed to create database directory {base_dir}: {e}")
 
         self.conn = sqlite3.connect(str(database_path))
         self._create_table()
-        
+        logger.info(f"Connected to database at {database_path}")
+
     def __enter__(self):
         return self
 
@@ -65,15 +71,20 @@ class DictDB:
         Create langda_dict table if it doesn't exist.
         """
         cursor = self.conn.cursor()
-        cursor.execute(
-            """
-            CREATE TABLE IF NOT EXISTS langda_dict (
-                hash TEXT PRIMARY KEY,
-                content TEXT NOT NULL
+        try:    
+            cursor.execute(
+                """
+                CREATE TABLE IF NOT EXISTS langda_dict (
+                    hash TEXT PRIMARY KEY,
+                    content TEXT NOT NULL
+                )
+                """
             )
-            """
-        )
-        self.conn.commit()
+            self.conn.commit()
+            logger.debug("Database table 'langda_dict' ensured")
+        except Exception as e:
+            logger.error(f"Failed to create table: {e}")
+            raise RuntimeError(f"Failed to create table: {e}")
 
     def add_or_update(self, hash_value: str, content: Dict[str, str]) -> str:
         """
@@ -94,15 +105,18 @@ class DictDB:
         # Validate with Pydantic model
         if not content:
             # raise ValueError(f"Database: the value of {hash_value} is {content}.")
-            print(ValueError(f"Database: the value of {hash_value} is {content}."))
-        entry = DictEntry(hash=hash_value, content=content)
-        
-        # Insert or replace the entry
-        cursor.execute(
-            "INSERT OR REPLACE INTO langda_dict (hash, content) VALUES (?, ?)",
-            (entry.hash, entry.content)
-        )
-        self.conn.commit()
+            logger.warning(f"Database: Attempting to store empty content for hash {hash_value}")
+        try:
+            entry = DictEntry(hash=hash_value, content=content)
+            # Insert or replace the entry
+            cursor.execute(
+                "INSERT OR REPLACE INTO langda_dict (hash, content) VALUES (?, ?)",
+                (entry.hash, entry.content)
+            )
+            self.conn.commit()
+        except Exception as e:
+            logger.error(f"Failed to add/update entry with hash {hash_value}: {e}")
+            raise RuntimeError(f"Failed to add/update entry with hash {hash_value}: {e}")
         return hash_value
 
     def get_item(self, hash_value: str) -> Optional[Dict[str, str]]:
@@ -165,7 +179,12 @@ class DictDB:
         cursor = self.conn.cursor()
         cursor.execute("DELETE FROM langda_dict WHERE hash = ?", (hash_value,))
         self.conn.commit()
-        return cursor.rowcount > 0
+        if cursor.rowcount > 0:
+            logger.info(f"Removed hash: {hash_value}")
+            return True
+        else:
+            logger.debug(f"Hash not found for removal: {hash_value}")
+            return False
 
     def sync_with_dict(self, dict_data: Dict[str, Dict[str, str]]) -> Dict[str, int]:
         """
@@ -216,7 +235,13 @@ class DictDB:
         for hash_value in to_delete:
             self.remove(hash_value)
             stats["deleted"] += 1
-        
+
+        logger.info(
+            f"Database sync completed: "
+            f"added={stats['added']}, updated={stats['updated']}, "
+            f"deleted={stats['deleted']}, retained={stats['retained']}"
+        )
+
         return stats
 
     def cleanup(self, valid_hashes: List[str]) -> int:
@@ -243,6 +268,7 @@ class DictDB:
         cursor.execute(query, valid_hashes)
         removed = cursor.rowcount
         self.conn.commit()
+        logger.info(f"Database cleanup: removed {removed} entries, kept {len(valid_hashes)} entries")
         return removed
 
     def close(self) -> None:
@@ -250,54 +276,4 @@ class DictDB:
         Close the database connection.
         """
         self.conn.close()
-
-
-if __name__ == "__main__":
-    # Demo usage
-    with DictDB() as db:
-        # Sample dictionaries
-        sample_dicts = {
-            "hash1": {"name": "张三", "age": 25, "skills": ["Python", "SQL"]},
-            "hash2": {"name": "李四", "age": 30, "skills": ["Java", "C++"]},
-            "hash3": {"name": "王五", "age": 22, "skills": ["JavaScript", "HTML"]}
-        }
-        
-        # Sync with database
-        stats = db.sync_with_dict(sample_dicts)
-        print(f"Initial sync stats: {stats}\n")
-        
-        # Get an item
-        item = db.get_item("hash2")
-        print(f"Item hash2: {item}")
-        
-        # Get all items
-        all_items = db.get_all_items()
-        print("\nAll items:")
-        for hash_val, content in all_items.items():
-            print(f"  {hash_val}: {content}")
-        
-        # Modify the sample dictionaries
-        sample_dicts["hash1"]["age"] = 26  # Update existing
-        sample_dicts["hash4"] = {"name": "赵六", "age": 35, "skills": ["Go", "Rust"]}  # Add new
-        del sample_dicts["hash2"]  # Delete one
-
-        # Sync again
-        stats = db.sync_with_dict(sample_dicts)
-        print(f"\nSecond sync stats: {stats}")
-        
-        # Check all items after sync
-        all_items = db.get_all_items()
-        print("\nItems after sync:")
-        for hash_val, content in all_items.items():
-            print(f"  {hash_val}: {content}")
-        
-        # Cleanup - keep only hash1 and hash3
-        removed = db.cleanup(valid_hashes=["hash1", "hash3"])
-        print(f"\nCleaned up {removed} entries")
-        
-        # Final check
-        all_items = db.get_all_items()
-        print("\nFinal items:")
-        for hash_val, content in all_items.items():
-            print(f"  {hash_val}: {content}")
-        
+        logger.debug("Database connection closed")

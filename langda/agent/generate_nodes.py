@@ -20,8 +20,8 @@ class GenerateNodes:
         """
         Regenerate specific code blocks based on evaluation.
         """
-        print(f"### =========== ### current round: {state['iter_count']} ### =========== ###")
-        print("### =========== processing generate_node =========== ###")
+        logger.info(f"\n### ====================== ### current round: {state['iter_count']} ### ====================== ###")
+        logger.info("\n### ====================== processing generate_node ====================== ###")
         state["status"] = TaskStatus.GNRT
         new_iter_count = state["iter_count"] + 1
 
@@ -48,6 +48,7 @@ class GenerateNodes:
             
         else:
             raise ValueError(f"iter_count has a invalid value: {state['iter_count']}")
+
         generated_result, formatted_prompt, _ = invoke_agent(
             agent_type=state["agent_type"]["generate"], 
             model_name=state["model_name"], 
@@ -95,7 +96,7 @@ class GenerateNodes:
             }
     @staticmethod
     def _decide_next_gnrt(state:BasicState):
-        print("processing _decide_next_gnrt... #current round:",state["iter_count"])
+        logger.info("processing _decide_next_gnrt... #current round:",state["iter_count"])
         generate_error = False
         for temp_full_codes in state["temp_full_codes"]:
             _, value = _parse_simple_dictonary(temp_full_codes)

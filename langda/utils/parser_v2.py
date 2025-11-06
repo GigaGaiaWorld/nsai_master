@@ -64,7 +64,6 @@ class Parser(object):
         in_langda indicates if the code block belongs to a langda predicate, 
         it has three states: "BODY":contains langda, "NONE":has no langda, "END.":at the end of a langda
         """
-        # print("getting codes with comments...")
         # ----------------------- normalize the code form ----------------------- #
         text = re.sub(r' +', ' ', text) # remove extra spaces from code only
         lines = text.split('\n')
@@ -128,7 +127,7 @@ class Parser(object):
                         if code_line_st < idc:
                             code_segment = line[code_line_st:idc]
                             dense_code_with_comments.append((code_segment, "", PredicateState.NONE.value))
-                        
+
                         code_line_st = idc
                         idc += 5
                         continue
@@ -149,7 +148,7 @@ class Parser(object):
                             # If bracket stack is empty, we've reached the end of langda
                             if not main_bracket_stack:
                                 in_langda = False
-                                
+
                                 # Add the langda code segment
                                 code_line_nd = idc
                                 code_segment = line[code_line_st:code_line_nd+1]
@@ -161,7 +160,6 @@ class Parser(object):
                                 if comment_match:
                                     comment_pos = line.find('%', comment_match.start())
                                     if comment_pos != -1:
-                                        # print("comment_pos",code_line_nd,comment_pos)
                                         comment_segment = line[comment_pos:]
                                         dense_code_with_comments.append((code_segment, comment_segment, PredicateState.END.value)) # At the end of a langda, we use "END"!!!
 
@@ -205,7 +203,7 @@ class Parser(object):
                     elif idc < len(line) - 1 and line[idc:idc+2] == '*/':
                         in_multiline_comment = False
                         current_comment += "\n" + line[:idc+2]  # add */ to the comment
-                        
+
                         # add the comment together with the previous code
                         if len(dense_code_with_comments) > 0:
                             # we use is_langda_flag to seperate it from is_langda
@@ -217,7 +215,7 @@ class Parser(object):
                         else:
                             # if there's no code before it
                             dense_code_with_comments.append(("", current_comment, self._map_state(in_langda)))
-                        
+
                         current_comment = ""  # reset comment
                         idc += 2
                         code_line_st = idc
@@ -274,10 +272,9 @@ class Parser(object):
             # -----%---- # new line # -----%---- #
             idl += 1
 
-        # dcwc_save = []
-        # for code, comment, is_langda in dense_code_with_comments:
-        #         dcwc_save.append(f"LANGDA:{is_langda}||CODE:{code}|      COMMENT: {comment}")
-        # print("\n".join(dcwc_save))
+        dcwc_save = []
+        for code, comment, is_langda in dense_code_with_comments:
+                dcwc_save.append(f"LANGDA:{is_langda}||CODE:{code}|      COMMENT: {comment}")
 
         return dense_code_with_comments, has_query # [(code,comment,is_langda),...]
 
@@ -372,7 +369,6 @@ class Parser(object):
         Returns:
             Tuple of (modified text list, lann_dicts, langda_dicts)
         """
-        # print("processing langda and lann terms...")
         # Initialize outputs
         text_list_copy = text_list.copy()  # Create a copy to avoid modifying the original
         lann_dicts:List[dict] = []

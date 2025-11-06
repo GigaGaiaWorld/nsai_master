@@ -5,6 +5,9 @@ from langchain.schema import Document
 from langchain_community.vectorstores import FAISS
 from langchain_community.embeddings import OllamaEmbeddings
 
+import logging
+logger = logging.getLogger(__name__)
+
 # ======================================================================== #
 #                                Retriever                                 #
 # ======================================================================== #
@@ -35,14 +38,14 @@ class LangdaVectorStore:
         try:
             with open(self.json_file_path, 'r', encoding='utf-8') as f:
                 json_file: List[dict] = json.load(f)
-            print(f"Successfully loaded {len(json_file)} items from {self.json_file_path}")
+            logger.info(f"Successfully loaded {len(json_file)} items from {self.json_file_path}")
 
             for item in json_file:
 
                 content = item.get('embedding_text', item.get('content', ''))
 
                 if not content:
-                    print(f"Warning: No content found for item with id: {item.get('id', 'unknown')}")
+                    logger.warning(f"Warning: No content found for item with id: {item.get('id', 'unknown')}")
                     continue
 
                 # Create metadata from other fields
@@ -60,11 +63,11 @@ class LangdaVectorStore:
                 )
                 documents.append(doc)
 
-            print(f"Created {len(documents)} documents from JSON data")
+            logger.info(f"Created {len(documents)} documents from JSON data")
             return documents
         
         except Exception as e:
-            print(f"Error creating Documents file: {e}")
+            logger.error(f"Error creating Documents file: {e}")
             raise
 
     def create_faiss_vector_store(self) -> FAISS:
@@ -73,7 +76,7 @@ class LangdaVectorStore:
         returns:
             FAISS vector store object
         """
-        print("Creating FAISS vector store...")
+        logger.info("Creating FAISS vector store...")
         documents = self.create_documents()
         
         if not documents:
@@ -81,7 +84,7 @@ class LangdaVectorStore:
         
         vector_store = FAISS.from_documents(documents, self.embedding_function)
         vector_store.save_local(self.vs_dir, index_name=self.vs_index_name)
-        print(f"Vector store saved to {self.vs_dir}/{self.vs_index_name}")
+        logger.info(f"Vector store saved to {self.vs_dir}/{self.vs_index_name}")
         return vector_store
 
     @property
@@ -92,10 +95,10 @@ class LangdaVectorStore:
             FAISS vector store object
         """
         if not self.vector_store_path.exists():
-            print("Vector store not found, creating new one...")
+            logger.info("Vector store not found, creating new one...")
             return self.create_faiss_vector_store()
 
-        print("Loading existing vector store...")
+        logger.info("Loading existing vector store...")
         return FAISS.load_local(
             self.vs_dir, 
             self.embedding_function, 
