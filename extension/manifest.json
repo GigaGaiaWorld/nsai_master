@@ -1,0 +1,27 @@
+{
+  "manifest_version": 3,
+  "name": "Markdown Bookmark Book",
+  "description": "用 Markdown 管理书签，可一键插入当前页面并生成 AI 整理报告。",
+  "version": "0.1.0",
+  "permissions": ["storage", "bookmarks", "tabs", "commands"],
+  "host_permissions": ["<all_urls>"],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Markdown Bookmark Book"
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "commands": {
+    "add-current-page": {
+      "suggested_key": {
+        "default": "Alt+Shift+B",
+        "mac": "Command+Shift+B"
+      },
+      "description": "将当前页面插入到 Markdown 书签中"
+    }
+  },
+  "chrome_url_overrides": {
+    "newtab": "newtab.html"
+  }
+}
