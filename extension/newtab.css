@@ -1,0 +1,114 @@
+:root {
+  color-scheme: light dark;
+  font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+}
+
+body {
+  margin: 0;
+  background: #f7f8fb;
+  color: #111827;
+}
+
+main {
+  display: grid;
+  grid-template-columns: 260px 1fr;
+  min-height: 100vh;
+}
+
+aside {
+  padding: 32px 24px;
+  background: #111827;
+  color: #f9fafb;
+}
+
+aside h1 {
+  margin: 0 0 8px;
+  font-size: 20px;
+}
+
+aside p {
+  margin: 0 0 16px;
+  font-size: 13px;
+  color: #e5e7eb;
+}
+
+#toc {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 13px;
+}
+
+#toc a {
+  color: #93c5fd;
+  text-decoration: none;
+}
+
+#content {
+  padding: 32px 48px;
+  line-height: 1.7;
+}
+
+section h1,
+section h2,
+section h3 {
+  margin-top: 24px;
+  margin-bottom: 8px;
+}
+
+.bookmark-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  margin: 2px 0;
+  border-radius: 999px;
+  border: 1px solid #d1d5db;
+  background: #fff;
+  color: #111827;
+  text-decoration: none;
+  font-size: 13px;
+}
+
+.bookmark-link img {
+  width: 14px;
+  height: 14px;
+}
+
+.bookmark-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-left: 16px;
+}
+
+@media (prefers-color-scheme: dark) {
+  body {
+    background: #0f172a;
+    color: #e2e8f0;
+  }
+
+  #content {
+    background: #0f172a;
+  }
+
+  .bookmark-link {
+    background: #111827;
+    border-color: #1f2937;
+    color: #e2e8f0;
+  }
+}
+
+@media (max-width: 900px) {
+  main {
+    grid-template-columns: 1fr;
+  }
+
+  aside {
+    padding: 24px;
+  }
+
+  #content {
+    padding: 24px;
+  }
+}

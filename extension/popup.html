@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Markdown Bookmark Book</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <header>
+      <h1>Markdown Bookmark Book</h1>
+      <p>一键插入当前页面，或用 AI 整理成短篇报告。</p>
+    </header>
+
+    <section class="panel">
+      <h2>快捷插入</h2>
+      <div class="actions">
+        <button id="add-current">插入当前页面</button>
+        <div class="inline">
+          <input id="custom-title" type="text" placeholder="标题 (可选)" />
+          <input id="custom-url" type="url" placeholder="https://example.com" />
+          <button id="add-custom">插入指定网址</button>
+        </div>
+      </div>
+      <p class="hint">快捷键：Alt+Shift+B (macOS: Command+Shift+B)</p>
+    </section>
+
+    <section class="panel">
+      <h2>Markdown 内容</h2>
+      <textarea id="markdown" rows="12" spellcheck="false"></textarea>
+      <div class="actions right">
+        <button id="save-markdown" class="primary">保存 Markdown</button>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>AI 整理书签</h2>
+      <div class="inline">
+        <select id="folder-select"></select>
+        <input id="theme-input" type="text" placeholder="主题或描述 (可选)" />
+      </div>
+      <div class="inline">
+        <input id="api-endpoint" type="url" placeholder="API Endpoint (默认 OpenAI)" />
+        <input id="api-key" type="password" placeholder="API Key" />
+      </div>
+      <div class="inline">
+        <input id="model" type="text" placeholder="模型 (默认 gpt-4o-mini)" />
+        <button id="generate-ai" class="primary">生成整理并插入</button>
+      </div>
+      <p class="hint">
+        会将选中文件夹中的书签整理成约 200 字的短篇报告，并保留 Chrome 风格的书签链接。
+      </p>
+      <p id="ai-status" class="status"></p>
+    </section>
+
+    <script src="popup.js"></script>
+  </body>
+</html>
